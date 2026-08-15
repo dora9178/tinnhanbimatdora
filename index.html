@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dora</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1f1c2c, #928dab);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 380px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .small-text {
+            font-size: 11px;
+            color: #ffcccc;
+            font-style: italic;
+            margin-top: 2px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input::placeholder {
+            color: #ddd;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #ff4757;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #ff6b81;
+        }
+        #resultArea {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+        .message-item {
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 0;
+        }
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #2ed573;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px;
+            position: fixed;
+            z-index: 1;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+        @keyframes fadein {
+            from { bottom: 0; opacity: 0; }
+            to { bottom: 30px; opacity: 1; }
+        }
+        @keyframes fadeout {
+            from { bottom: 30px; opacity: 1; }
+            to { bottom: 0; opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Dora 🤫</h2>
+        
+        <div class="form-group">
+            <label>Tên tiktok:</label>
+            <input type="text" id="myName" placeholder="Tên tiktok của bạn là gì?">
+        </div>
+
+        <div class="form-group">
+            <label>Nhập câu bạn muốn nói vs người khác kèm tên của người đó:</label>
+            <input type="text" id="messageContent" placeholder="VD: Nam ơi tui ghét ô lắm...">
+            <div class="small-text">ko ai biết đâu</div>
+        </div>
+
+        <button onclick="sendMessage()">Gửi đi</button>
+
+        <div id="resultArea">
+            <strong>Danh sách tất cả tin nhắn:</strong>
+            <div id="messageList"></div>
+        </div>
+    </div>
+
+    <div id="toast">✨ Gửi thành công rồi nhé! 🤭</div>
+
+    <script>
+        function showToast(text) {
+            let toast = document.getElementById("toast");
+            toast.innerText = text;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        function sendMessage() {
+            let myName = document.getElementById('myName').value.trim();
+            let messageContent = document.getElementById('messageContent').value.trim();
+            let resultArea = document.getElementById('resultArea');
+            let messageList = document.getElementById('messageList');
+
+            if (!myName || !messageContent) {
+                alert("Vui lòng điền đủ cả 2 ô nhé!");
+                return;
+            }
+
+            if (myName.toLowerCase() === "all message") {
+                let messages = JSON.parse(localStorage.getItem('secret_messages')) || [];
+                messageList.innerHTML = "";
+                
+                if (messages.length === 0) {
+                    messageList.innerHTML = "<div class='message-item'>Chưa có ai gửi câu nào cả!</div>";
+                } else {
+                    messages.forEach((msg, index) => {
+                        messageList.innerHTML += `<div class='message-item'><b>${index + 1}.</b> [${msg.sender}]: ${msg.content}</div>`;
+                    });
+                }
+                resultArea.style.display = "block";
+                return;
+            }
+
+            let messages = JSON.parse(localStorage.getItem('secret_messages')) || [];
+            messages.push({ sender: myName, content: messageContent });
+            localStorage.setItem('secret_messages', JSON.stringify(messages));
+
+            document.getElementById('messageContent').value = "";
+            resultArea.style.display = "none";
+            showToast("✨ Gửi bí mật thành công! 🤭");
+        }
+    </script>
+
+</body>
+  </html>
+  
